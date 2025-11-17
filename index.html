@@ -9,37 +9,61 @@
   <body>
     <div id="app">
       <p v-if="characterList.length === 0">There are no characters</p>
-      <ul v-else-if="characterList.length % 2 === 0">
-        <li v-for="character in characterList">{{ character.name }}</li>
+      <ul v-else>
+        <li v-for="character in characterList">{{ character.name }}
+          <button v-on:click="toggleFavorite(character.name)">
+            {{ favoritesList.includes(character.name) ? 'remove' : 'fav' }}
+          </button>
+        </li>
       </ul>
       <p>
-        <span v-for="(character, index) in characterList"
-          >{{ character.name }}{{ index === characterList.length - 1 ? '' : ', '
+        <span v-for="(character, index) in favoritesList"
+          >{{ character }}{{ index === favoritesList.length - 1 ? '' : ', '
           }}
         </span>
       </p>
-      <p v-else>There are odd characters!</p>
+      <label for="newCharacter">Add new character:</label>
+      <input type="text" v-model="newCharacter"/>
+      <button v-on:click="addNewCharacter(newCharacter)">Add</button>
     </div>
 
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
     <script>
       Vue.createApp({
-        data: () => ({
-          characterList: [
-            {
-              name: 'Aang'
-            },
-            {
-              name: 'Zuko'
-            },
-            {
-              name: 'Toph'
-            },
-            {
-              name: 'Katara'
-            }
-          ]
-        })
+        data() {
+          return {
+            newCharacter: '',
+            characterList: [
+              {
+                name: 'Aang'
+              },
+              {
+                name: 'Zuko'
+              },
+              {
+                name: 'Toph'
+              },
+              {
+                name: 'Katara'
+              }
+            ],
+            favoritesList: []
+          }
+        },
+        methods: {
+          toggleFavorite(name) {
+            if(this.favoritesList.includes(name)) { 
+              this.favoritesList = this.favoritesList.filter(character => character !== name)
+            } else {
+              this.favoritesList = [...this.favoritesList, name]
+            } 
+          },
+          addNewCharacter() {
+            if (this.newCharacter === '') return;
+            this.characterList = [...this.characterList, {name: this.newCharacter}];
+            this.newCharacter = '';
+          }          
+        }
       }).mount('#app')
     </script>
   </body>
